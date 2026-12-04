@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ημερολόγιο ψησίματος</title>
-<meta name="theme-color" content="#2a1810"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f5524"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -33,25 +33,26 @@ input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px
 <body>
 
 <style>
-.hero{background:var(--esp);color:#f4ece4}
+.hero{background:#2f5524;color:#f6f1e8}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:4px}.brand img{width:clamp(72px,10vw,104px);height:auto;flex:none}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
 .hero h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
-.hero p{color:#cbb9aa;margin:8px 0 22px}
+.hero p{color:#d3e2c6;margin:8px 0 22px}
 .scale{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));height:86px;border-radius:12px;overflow:hidden;box-shadow:inset 0 -14px 24px rgba(0,0,0,.25)}
 .scale i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:clamp(16px,2.4vw,24px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .dots{position:absolute;inset:0}
-.dots b{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;border:3px solid var(--esp);box-shadow:0 2px 6px rgba(0,0,0,.5)}
-.slabels{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));font-size:13px;color:#cbb9aa;margin-top:8px}
+.dots b{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;border:3px solid #2f5524;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.slabels{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));font-size:13px;color:#d3e2c6;margin-top:8px}
 .slabels span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
-.kpis div{border-top:1px solid #5a4134;padding-top:10px}
+.kpis div{border-top:1px solid #5d8a4c;padding-top:10px}
 .kpis strong{display:block;font-size:clamp(24px,3vw,32px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpis small{color:#cbb9aa;font-size:13px}
+.kpis small{color:#d3e2c6;font-size:13px}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.slabels span:nth-child(even){visibility:hidden}}
 </style>
 <header class="hero band"><div class="wrap">
   <div>
-    <h1>Ημερολόγιο ψησίματος</h1>
+    <div class="brand"><img src="logo.png" alt="kaveh kanes"><h1>Ημερολόγιο ψησίματος</h1></div>
     <p>Πρώτη ύλη, παρτίδες, γεύση και κόστος σε ένα σημείο.</p><h2 style="font-size:16px;font-weight:600;margin-bottom:8px">Βαθμός ψησίματος: πόσες παρτίδες σε κάθε βαθμό (30 ημέρες)</h2>
     <div class="scale" id="scale" aria-label="Κλίμακα βαθμού ψησίματος"><div class="dots" id="dots"></div></div>
     <div class="slabels" id="slabels"></div>
@@ -127,10 +128,10 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
       <p class="meta">Κόστος/kg ψημένου = (kg πράσινου × τιμή αγοράς + kWh × τιμή ρεύματος + λοιπά) ÷ kg ψημένου. Όπου δεν γράψεις μετρημένες kWh, υπολογίζονται από την ισχύ του ψήστη × (προθέρμανση + διάρκεια ψησίματος).</p></div>
       <form id="setForm" style="display:grid;gap:12px">
         <h2 style="font-size:24px">Ρυθμίσεις ψήστη</h2>
-        <label>Ισχύς ψήστη (kW)<input name="kw" type="number" step="0.1" min="0"></label>
-        <label>Τιμή ρεύματος (€/kWh)<input name="eur" type="number" step="0.001" min="0"></label>
-        <label>Προθέρμανση ανά παρτίδα (λεπτά)<input name="pre" type="number" step="1" min="0"></label>
-        <label>Ψύξη μετά την εκφόρτωση (λεπτά, μοτέρ/ανεμιστήρας)<input name="cool" type="number" step="1" min="0"></label>
+        <label>Ισχύς ψήστη (kW)<input name="kw" type="number" step="any" min="0"></label>
+        <label>Τιμή ρεύματος (€/kWh)<input name="eur" type="number" step="any" min="0"></label>
+        <label>Προθέρμανση ανά παρτίδα (λεπτά)<input name="pre" type="number" step="any" min="0"></label>
+        <label>Ψύξη μετά την εκφόρτωση (λεπτά, μοτέρ/ανεμιστήρας)<input name="cool" type="number" step="any" min="0"></label>
         <button class="pri" type="submit">Αποθήκευση ρυθμίσεων</button>
         <p class="meta" id="setMsg">Οι αρχικές τιμές είναι ενδεικτικές· βάλε τα στοιχεία του δικού σου ψήστη και του λογαριασμού ρεύματος.</p>
       </form>
@@ -331,7 +332,7 @@ function beanForm(b){
   ${sample?`<button type="button" id="aiB" style="margin-top:10px">Αναγνώριση από φωτογραφία με Claude</button><div id="aiOut"></div>`:''}
   <div class="fg">${inp('name','Όνομα / κωδικός',b.name,'text','required')}${inp('origin','Χώρα',b.origin)}${inp('region','Περιοχή / φάρμα',b.region)}${inp('variety','Ποικιλία',b.variety,'text','list="vars"')}
   <label>Επεξεργασία<select name="process"><option value=""></option>${PROC.map(p=>`<option ${p==b.process?'selected':''}>${p}</option>`).join('')}</select></label>
-  ${inp('alt','Υψόμετρο (m)',b.alt)}${inp('harvest','Σοδειά',b.harvest)}${inp('grade','Βαθμός / screen',b.grade)}${inp('supplier','Προμηθευτής',b.supplier)}${inp('date','Ημ. αγοράς',b.date,'date')}${inp('lot','Αρ. lot / σήμανση σακιού',b.lot)}${inp('sacks','Σακιά',b.sacks,'number','step="1" min="0"')}${inp('sackKg','kg ανά σακί',b.sackKg??60,'number','step="0.1" min="0" list="sk"')}${inp('kg','Σύνολο (kg)',b.kg,'number','step="0.1" min="0"')}${inp('sackPrice','Τιμή σακιού (€)',b.sackPrice,'number','step="0.01" min="0"')}${inp('price','Τιμή (€/kg)',b.price,'number','step="0.01" min="0"')}${inp('moist','Υγρασία (%)',b.moist,'number','step="0.1"')}</div>
+  ${inp('alt','Υψόμετρο (m)',b.alt)}${inp('harvest','Σοδειά',b.harvest)}${inp('grade','Βαθμός / screen',b.grade)}${inp('supplier','Προμηθευτής',b.supplier)}${inp('date','Ημ. αγοράς',b.date,'date')}${inp('lot','Αρ. lot / σήμανση σακιού',b.lot)}${inp('sacks','Σακιά',b.sacks,'number','step="any" min="0"')}${inp('sackKg','kg ανά σακί',b.sackKg??60,'number','step="any" min="0" list="sk"')}${inp('kg','Σύνολο (kg)',b.kg,'number','step="any" min="0"')}${inp('sackPrice','Τιμή σακιού (€)',b.sackPrice,'number','step="any" min="0"')}${inp('price','Τιμή (€/kg)',b.price,'number','step="any" min="0"')}${inp('moist','Υγρασία (%)',b.moist,'number','step="any"')}</div>
   <p class="meta" style="margin:-4px 0 0">Σακί: συνήθως 60 kg (Βραζιλία, Αφρική), 69 kg (Κολομβία, Κεντρ. Αμερική), 30 kg για micro-lots. Το σύνολο kg και η τιμή/kg συμπληρώνονται μόνα τους.</p>
   <datalist id="sk"><option>60</option><option>69</option><option>70</option><option>30</option><option>35</option></datalist>
   <datalist id="vars">${['Bourbon','Typica','Caturra','Catuai','Gesha','SL28','SL34','Heirloom (Ethiopia)','Pacamara','Castillo','Mundo Novo','Robusta','Catimor','Pink Bourbon'].map(v=>`<option>${v}</option>`).join('')}</datalist>
@@ -342,9 +343,9 @@ function beanForm(b){
   box.onclick=e=>{const i=e.target.dataset?.i;if(i!=null){pics.splice(+i,1);addPics([],pics,box)}};
   const fm=$('#bf');
   fm.oninput=e=>{const nm=e.target.name,sk=n(fm.sackKg.value),sa=n(fm.sacks.value);
-    if((nm=='sacks'||nm=='sackKg')&&sa&&sk)fm.kg.value=+(sa*sk).toFixed(1);
-    if((nm=='sackPrice'||nm=='sackKg')&&n(fm.sackPrice.value)&&sk)fm.price.value=+(n(fm.sackPrice.value)/sk).toFixed(3);
-    if(nm=='price'&&sk)fm.sackPrice.value=+(n(fm.price.value)*sk).toFixed(2)};
+    if((nm=='sacks'||nm=='sackKg')&&sa&&sk)fm.kg.value=Math.round(sa*sk*10)/10;
+    if((nm=='sackPrice'||nm=='sackKg')&&n(fm.sackPrice.value)&&sk)fm.price.value=Math.round(n(fm.sackPrice.value)/sk*100)/100;
+    if(nm=='price'&&sk)fm.sackPrice.value=Math.round(n(fm.price.value)*sk*100)/100};
   if($('#aiB'))$('#aiB').onclick=async()=>{
     const out=$('#aiOut');if(!pend.length){out.innerHTML='<div class="ai">Ανέβασε πρώτα μια φωτογραφία σε αυτή τη φόρμα.</div>';return}
     out.innerHTML='<div class="ai">Η Claude διαβάζει τη φωτογραφία…</div>';
@@ -371,13 +372,13 @@ function roastForm(r){
   <div class="tmr"><div class="tclock" id="tclock">0:00</div><div id="tlog" class="tlog" aria-live="polite"></div><div class="tbtns">
     <button type="button" class="pri" data-tm="start">▶ Φόρτωση</button><button type="button" data-tm="tp">Turning point</button><button type="button" data-tm="dry">Τέλος ξήρανσης</button><button type="button" data-tm="fc">1ο crack</button><button type="button" class="pri" data-tm="drop">■ Εκφόρτωση</button></div>
     <p class="meta" style="margin:6px 0 0">Πάτα «Φόρτωση» τη στιγμή που ρίχνεις τον κόκκο. Κάθε κουμπί γράφει μόνο του τον χρόνο στο πεδίο του.</p></div>
-  <div class="fg">${inp('green','Πράσινος (kg)',r.green,'number','step="0.01" min="0" required')}${inp('out','Ψημένος (kg)',r.out,'number','step="0.01" min="0"')}${inp('tcharge','Θερμ. φόρτωσης °C',r.tcharge,'number')}${inp('tp','Turning point (λ:δδ)',r.tp,'text','placeholder="1:30" inputmode="decimal"')}${inp('dry','Τέλος ξήρανσης (λ:δδ)',r.dry,'text','placeholder="4:45" inputmode="decimal"')}${inp('fc','1ο crack (λ:δδ)',r.fc,'text','placeholder="8:40" inputmode="decimal"')}${inp('drop','Εκφόρτωση (λ:δδ)',r.drop,'text','placeholder="10:30" inputmode="decimal"')}${inp('tdrop','Θερμ. εκφόρτωσης °C',r.tdrop,'number')}${inp('amb','Θερμ. χώρου °C',r.amb,'number')}</div>
+  <div class="fg">${inp('green','Πράσινος (kg)',r.green,'number','step="any" min="0" required')}${inp('out','Ψημένος (kg)',r.out,'number','step="any" min="0"')}${inp('tcharge','Θερμ. φόρτωσης °C',r.tcharge,'number')}${inp('tp','Turning point (λ:δδ)',r.tp,'text','placeholder="1:30" inputmode="decimal"')}${inp('dry','Τέλος ξήρανσης (λ:δδ)',r.dry,'text','placeholder="4:45" inputmode="decimal"')}${inp('fc','1ο crack (λ:δδ)',r.fc,'text','placeholder="8:40" inputmode="decimal"')}${inp('drop','Εκφόρτωση (λ:δδ)',r.drop,'text','placeholder="10:30" inputmode="decimal"')}${inp('tdrop','Θερμ. εκφόρτωσης °C',r.tdrop,'number')}${inp('amb','Θερμ. χώρου °C',r.amb,'number')}</div>
   <p class="meta" style="margin:-4px 0 0">Χρόνοι από τη φόρτωση. Γράψε 8:40 ή 8.40 ή 8,40 ή 840 (= 8 λεπτά 40 δεύτερα).</p>
   <div class="sec">Ενέργεια & κόστος</div>
-  <div class="fg">${inp('kwh','Μετρημένες kWh (αν έχεις μετρητή)',r.kwh,'number','step="0.01" min="0"')}${inp('extra','Λοιπά € (συσκευασία κ.λπ.)',r.extra,'number','step="0.01" min="0"')}</div>
+  <div class="fg">${inp('kwh','Μετρημένες kWh (αν έχεις μετρητή)',r.kwh,'number','step="any" min="0"')}${inp('extra','Λοιπά € (συσκευασία κ.λπ.)',r.extra,'number','step="any" min="0"')}</div>
   <div class="calc" id="calc"></div>
   <div class="sec">Γεύση (cupping)</div>
-  ${SC.map(s=>`<div class="sl"><span>${s[1]}</span><input type="range" min="0" max="10" step="0.5" name="sc_${s[0]}" value="${esc(r.sc[s[0]]||0)}"><b>${esc(r.sc[s[0]]||'–')}</b></div>`).join('')}
+  ${SC.map(s=>`<div class="sl"><span>${s[1]}</span><input type="range" min="0" max="10" step="any" name="sc_${s[0]}" value="${esc(r.sc[s[0]]||0)}"><b>${esc(r.sc[s[0]]||'–')}</b></div>`).join('')}
   <div class="chips">${TAGS.map(t=>`<label><input type="checkbox" name="tag" value="${t}" ${r.tags.includes(t)?'checked':''}>${t}</label>`).join('')}</div>
   <label class="full">Σχόλια: χαρακτηριστικά, άλεσμα, συνταγή εκχύλισης, τι αλλάζω την επόμενη φορά<textarea name="notes" rows="4">${esc(r.notes)}</textarea></label>
   <div class="sec">Φωτογραφία ψημένου κόκκου</div><div class="pbtn"><label class="btn">📷 Κάμερα<input type="file" accept="image/*" capture="environment" data-pic></label><label class="btn">🖼 Συλλογή<input type="file" accept="image/*" multiple data-pic></label></div><div class="pics" id="rpics"></div><button type="button" id="aiL" style="margin-top:10px">Εκτίμηση βαθμού ψησίματος από τη φωτογραφία</button><div id="aiLo"></div>
@@ -450,7 +451,7 @@ show(false)}
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kafekopteio-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#imp').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const v=JSON.parse(await fl.text());if(!Array.isArray(v.beans)||!Array.isArray(v.roasts))throw 0;S=Object.assign({beans:[],roasts:[],set:S.set},v);await lsSave();render();status('Έγινε επαναφορά: '+S.beans.length+' κόκκοι, '+S.roasts.length+' παρτίδες.')}catch(_){status('Το αρχείο δεν είναι αντίγραφο αυτής της εφαρμογής.')}e.target.value=''};
 kv(0).then(v=>{if(v)S=Object.assign(S,v);render();status(S.roasts.length||S.beans.length?'Φορτώθηκε από αυτή τη συσκευή':'Έτοιμο · τα δεδομένα μένουν σε αυτή τη συσκευή')}).catch(()=>status('Ο browser δεν επιτρέπει αποθήκευση (ιδιωτική περιήγηση;).'));
-const VER='1.6';$('#ver').textContent='Έκδοση '+VER;
+const VER='1.7';$('#ver').textContent='Έκδοση '+VER;
 if('serviceWorker' in navigator&&location.protocol!='file:'){const had=!!navigator.serviceWorker.controller;let done=0;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&$('#ov').hidden){done=1;location.reload()}})}

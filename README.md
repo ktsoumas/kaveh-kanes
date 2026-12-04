@@ -175,7 +175,7 @@ kWh (όταν δεν τις έχετε μετρήσει) = ισχύς ψήστη
 
 ## Για τον διαχειριστή: φιλοξενία
 
-**Αρχεία εφαρμογής:** `index.html`, `manifest.json`, `sw.js`, `icon.svg`, `icon-192.png`, `icon-512.png`
+**Αρχεία εφαρμογής:** `index.html`, `manifest.json`, `sw.js`, `logo.png`, `icon-192.png`, `icon-512.png`
 **Προαιρετικό:** `worker.js` (Cloudflare Worker για την αναγνώριση, δεν ανεβαίνει στο GitHub Pages)
 
 **GitHub Pages:** Settings → Pages → Deploy from a branch → `main` / `(root)`.
