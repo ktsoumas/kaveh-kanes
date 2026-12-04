@@ -15,7 +15,7 @@
    LAYOUT: band with scale + key figures, tabs, then the working list; forms in a sheet. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100c);--ink:light-dark(#1f1510,#f1e9e2);--mute:light-dark(#6f625a,#a99b90);--line:light-dark(#e8e1db,#33271f);--card:light-dark(#fbf9f7,#1e1712);--esp:#2a1810;--acc:light-dark(#5f7a1f,#a9c25a);--warn:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -134,14 +134,22 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
         <button class="pri" type="submit">Αποθήκευση ρυθμίσεων</button>
         <p class="meta" id="setMsg">Οι αρχικές τιμές είναι ενδεικτικές· βάλε τα στοιχεία του δικού σου ψήστη και του λογαριασμού ρεύματος.</p>
       </form>
-      <form id="aiForm" style="display:grid;gap:12px;margin-top:28px">
-        <h2 style="font-size:24px">Αναγνώριση με Claude</h2>
-        <label>Διεύθυνση Cloudflare Worker (προτείνεται)<input name="url" type="url" placeholder="https://kafe-ai.xxx.workers.dev"></label>
-        <label>ή κλειδί Anthropic API (μόνο για δοκιμή στη δική σου συσκευή)<input name="key" type="password" autocomplete="off"></label>
-        <label>Μοντέλο<input name="model" placeholder="claude-sonnet-5-5"></label>
-        <button type="submit">Αποθήκευση</button>
-        <p class="meta" id="aiMsg">Αποθηκεύονται μόνο σε αυτόν τον browser και δεν μπαίνουν στο αντίγραφο ασφαλείας.</p>
-      </form>
+      <div style="display:grid;gap:12px;margin-top:28px">
+        <h2 style="font-size:24px">Αναγνώριση με Claude <span id="aiLock" class="meta" style="font-size:15px;font-weight:500"></span></h2>
+        <form id="aiUnlock" style="display:grid;gap:12px" hidden>
+          <p class="meta" style="margin:0">Οι ρυθμίσεις σύνδεσης είναι κλειδωμένες. Μόνο ο διαχειριστής τις αλλάζει.</p>
+          <label>PIN διαχειριστή<input name="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+          <button type="submit">Ξεκλείδωμα</button>
+        </form>
+        <form id="aiForm" style="display:grid;gap:12px" hidden>
+          <label>Διεύθυνση Cloudflare Worker (προτείνεται για πολλές συσκευές)<input name="url" type="url" placeholder="https://kafe-ai.xxx.workers.dev"></label>
+          <label>ή κλειδί Anthropic API<input name="key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+          <label>Μοντέλο (προαιρετικό)<input name="model" placeholder="claude-sonnet-5-5"></label>
+          <label><span id="pinLbl">Ορισμός PIN διαχειριστή (τουλάχιστον 4 ψηφία)</span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password"></label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="pri" type="submit">Αποθήκευση & κλείδωμα</button><button type="button" id="aiClear" class="danger">Αφαίρεση σύνδεσης</button></div>
+        </form>
+        <p class="meta" id="aiMsg" style="margin:0">Το κλειδί μένει μόνο σε αυτή τη συσκευή, δεν εμφανίζεται ξανά και δεν μπαίνει στο αντίγραφο ασφαλείας.</p>
+      </div>
       <div style="display:grid;gap:12px;margin-top:28px">
         <h2 style="font-size:24px">Αντίγραφο ασφαλείας</h2>
         <p class="meta" style="margin:0">Τα δεδομένα ζουν σε αυτή τη συσκευή. Κατέβαζε αντίγραφο τακτικά και φόρτωσέ το σε άλλη συσκευή αν θέλεις.</p>
@@ -389,8 +397,24 @@ const h=location.hash.slice(1);if(['roasts','beans','stats','costs'].includes(h)
 render();
 
 /* ---------- init ---------- */
-{const a=ai(),af=$('#aiForm');af.url.value=a.url||'';af.key.value=a.key||'';af.model.value=a.model||'';
-af.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(af));try{localStorage.setItem(KEY,JSON.stringify(d));$('#aiMsg').textContent='Αποθηκεύτηκαν.'}catch(_){$('#aiMsg').textContent='Ο browser δεν επιτρέπει αποθήκευση.'}}}
+{const af=$('#aiForm'),au=$('#aiUnlock'),msg=t=>$('#aiMsg').textContent=t;
+const hash=async s=>{s='kafe:'+s;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(_){let x=2166136261;for(const c of s)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return'f'+x.toString(16)}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(_){msg('Ο browser δεν επιτρέπει αποθήκευση.');return false}};
+const show=open=>{const a=ai(),has=a.key||a.url;
+  $('#aiLock').textContent=has?(a.key?'· συνδεδεμένο, κλειδί …'+a.key.slice(-4):'· συνδεδεμένο μέσω Worker'):'· δεν έχει ρυθμιστεί';
+  au.hidden=open||!a.pin;af.hidden=!(open||!a.pin);
+  af.url.value=a.url||'';af.key.value='';af.model.value=a.model||'';af.pin.value='';
+  af.key.placeholder=a.key?'Αποθηκευμένο (…'+a.key.slice(-4)+'). Άφησέ το κενό για να μείνει.':'sk-ant-…';
+  $('#pinLbl').textContent=a.pin?'Νέο PIN (κενό = το ίδιο)':'Ορισμός PIN διαχειριστή (τουλάχιστον 4 ψηφία)';
+  af.pin.required=!a.pin};
+au.onsubmit=async e=>{e.preventDefault();if(await hash(au.pin.value)===ai().pin){au.pin.value='';show(true);msg('Ξεκλειδώθηκε. Κλειδώνει ξανά μόλις αποθηκεύσεις.')}else{msg('Λάθος PIN.');au.pin.select()}};
+af.onsubmit=async e=>{e.preventDefault();const a=ai(),d=Object.fromEntries(new FormData(af));
+  if(d.pin&&d.pin.length<4){msg('Το PIN θέλει τουλάχιστον 4 ψηφία.');return}
+  const o={url:d.url.trim(),key:d.key.trim()||a.key||'',model:d.model.trim(),pin:d.pin?await hash(d.pin):a.pin};
+  if(o.key&&!o.key.startsWith('sk-ant-')){msg('Το κλειδί δεν μοιάζει με κλειδί Anthropic (ξεκινά με sk-ant-).');return}
+  if(save(o)){show(false);msg('Αποθηκεύτηκε και κλειδώθηκε.')}};
+$('#aiClear').onclick=e=>{if(e.target.dataset.ok){save({pin:ai().pin});show(false);msg('Η σύνδεση αφαιρέθηκε από αυτή τη συσκευή.');delete e.target.dataset.ok;e.target.textContent='Αφαίρεση σύνδεσης'}else{e.target.dataset.ok=1;e.target.textContent='Σίγουρα; Πάτα ξανά'}};
+show(false)}
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kafekopteio-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#imp').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const v=JSON.parse(await fl.text());if(!Array.isArray(v.beans)||!Array.isArray(v.roasts))throw 0;S=Object.assign({beans:[],roasts:[],set:S.set},v);await lsSave();render();status('Έγινε επαναφορά: '+S.beans.length+' κόκκοι, '+S.roasts.length+' παρτίδες.')}catch(_){status('Το αρχείο δεν είναι αντίγραφο αυτής της εφαρμογής.')}e.target.value=''};
 kv(0).then(v=>{if(v)S=Object.assign(S,v);render();status(S.roasts.length||S.beans.length?'Φορτώθηκε από αυτή τη συσκευή':'Έτοιμο · τα δεδομένα μένουν σε αυτή τη συσκευή')}).catch(()=>status('Ο browser δεν επιτρέπει αποθήκευση (ιδιωτική περιήγηση;).'));
