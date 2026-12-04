@@ -183,6 +183,12 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:sticky;bottom:-40px;background:var(--bg);padding:12px 0}
 .ai{border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px}
 .danger{color:var(--warn)}
+.tmr{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}
+.tclock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:10px}
+.tbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tbtns button[disabled]{opacity:.45}
+input.bad{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn)}
+.bad+.badmsg,.badmsg{color:var(--warn);font-size:13px}
 .pbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .btn{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px solid var(--acc);border-radius:12px;font-weight:700;cursor:pointer;color:var(--acc)}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
@@ -212,7 +218,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const n=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:0};
 const f=(v,d=2)=>isFinite(v)?v.toLocaleString('el-GR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const sec=t=>{t=String(t??'').trim();if(!t)return 0;
-  const m=t.match(/^(\d{1,2})\s*[:.,'’΄ ]\s*(\d{1,2})$/);if(m)return +m[2]<60?+m[1]*60+ +m[2]:0;
+  const m=t.match(/^(\d{1,2})\s*[:.,'’΄ ]\s*(\d{1,2})$/);if(m){const s=+m[2];if(s<60&&m[2].length==2||/[:'’΄ ]/.test(t))return s<60?+m[1]*60+s:0;return Math.round(parseFloat(m[1]+'.'+m[2])*60)}
   if(/^\d+$/.test(t))return +t>=100?Math.floor(+t/100)*60+(+t%100<60?+t%100:0):+t*60;return 0};
 const mmss=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'—';
 const bean=id=>S.beans.find(b=>b.id==id);
@@ -358,6 +364,9 @@ function roastForm(r){
   <div class="sec">Βαθμός ψησίματος</div><div class="lv">${LV.map(l=>`<label style="background:${l[2]}"><input type="radio" name="level" value="${l[0]}" ${l[0]==r.level?'checked':''}>${l[1]}</label>`).join('')}</div>
   <div class="fg">${inp('agtron','Agtron (προαιρ.)',r.agtron,'number')}</div>
   <div class="sec">Ποσότητες & χρόνοι</div>
+  <div class="tmr"><div class="tclock" id="tclock">0:00</div><div class="tbtns">
+    <button type="button" class="pri" data-tm="start">▶ Φόρτωση</button><button type="button" data-tm="tp">Turning point</button><button type="button" data-tm="dry">Τέλος ξήρανσης</button><button type="button" data-tm="fc">1ο crack</button><button type="button" class="pri" data-tm="drop">■ Εκφόρτωση</button></div>
+    <p class="meta" style="margin:6px 0 0">Πάτα «Φόρτωση» τη στιγμή που ρίχνεις τον κόκκο. Κάθε κουμπί γράφει μόνο του τον χρόνο στο πεδίο του.</p></div>
   <div class="fg">${inp('green','Πράσινος (kg)',r.green,'number','step="0.01" min="0" required')}${inp('out','Ψημένος (kg)',r.out,'number','step="0.01" min="0"')}${inp('tcharge','Θερμ. φόρτωσης °C',r.tcharge,'number')}${inp('tp','Turning point (λ:δδ)',r.tp,'text','placeholder="1:30" inputmode="decimal"')}${inp('dry','Τέλος ξήρανσης (λ:δδ)',r.dry,'text','placeholder="4:45" inputmode="decimal"')}${inp('fc','1ο crack (λ:δδ)',r.fc,'text','placeholder="8:40" inputmode="decimal"')}${inp('drop','Εκφόρτωση (λ:δδ)',r.drop,'text','placeholder="10:30" inputmode="decimal"')}${inp('tdrop','Θερμ. εκφόρτωσης °C',r.tdrop,'number')}${inp('amb','Θερμ. χώρου °C',r.amb,'number')}</div>
   <p class="meta" style="margin:-4px 0 0">Χρόνοι από τη φόρτωση. Γράψε 8:40 ή 8.40 ή 8,40 ή 840 (= 8 λεπτά 40 δεύτερα).</p>
   <div class="sec">Ενέργεια & κόστος</div>
@@ -380,7 +389,16 @@ function roastForm(r){
     }catch(e){out.innerHTML=`<div class="ai">Δεν έγινε η εκτίμηση: ${esc(e.message||'σφάλμα')}</div>`}};
   const read=()=>{const d=Object.fromEntries(new FormData(fm));const o=Object.assign({},r,d,{tags:[...fm.querySelectorAll('[name=tag]:checked')].map(x=>x.value),sc:{},pics});for(const s of SC){o.sc[s[0]]=n(d['sc_'+s[0]]);delete o['sc_'+s[0]]}delete o.tag;return o};
   const upd=()=>{const o=read(),c=calc(o);$('#calc').innerHTML=`<span>Απώλεια <b>${f(c.loss,1)}%</b></span><span>Ανάπτυξη <b>${isFinite(c.dtr)&&c.dev>0?mmss(c.dev)+' · '+f(c.dtr,0)+'%':(sec(o.fc)&&sec(o.drop)?'η εκφόρτωση πρέπει να είναι μετά το 1ο crack':'συμπλήρωσε 1ο crack και εκφόρτωση')}</b></span><span>Ρεύμα <b>${f(c.kwh,2)} kWh = ${f(c.ec)} €</b></span><span>Κόκκος <b>${f(c.gc)} €</b></span><span>Σύνολο <b>${f(c.tot)} €</b></span><span>Ανά kg ψημένου <b>${f(c.perKg)} €</b></span>`;fm.querySelectorAll('.sl').forEach(x=>{const v=x.querySelector('input').value;x.querySelector('b').textContent=+v?v:'–'})};
-  fm.oninput=upd;upd();
+  const TF=['tp','dry','fc','drop'];
+  const chk=()=>TF.forEach(k=>{const i=fm[k],bad=i.value.trim()&&!sec(i.value);i.classList.toggle('bad',!!bad);let s=i.parentNode.querySelector('.badmsg');if(bad&&!s){s=document.createElement('span');s.className='badmsg';s.textContent='Δεν κατάλαβα τον χρόνο· γράψε π.χ. 8:40';i.after(s)}if(!bad&&s)s.remove()});
+  fm.oninput=()=>{upd();chk()};upd();chk();
+  let t0=0,tick=0,lock=null;const clk=$('#tclock'),tb=fm.querySelectorAll('[data-tm]');
+  const el=()=>Math.floor((Date.now()-t0)/1000);
+  const stopT=()=>{clearInterval(tick);tick=0;try{lock&&lock.release()}catch(_){}lock=null};
+  const st=()=>tb.forEach(b=>b.disabled=b.dataset.tm=='start'?!!tick:!tick);st();
+  tb.forEach(b=>b.onclick=async()=>{const k=b.dataset.tm;
+    if(k=='start'){t0=Date.now();clk.textContent='0:00';tick=setInterval(()=>{if(!document.body.contains(clk))return stopT();clk.textContent=mmss(el())||'0:00'},500);try{lock=await navigator.wakeLock?.request('screen')}catch(_){}}
+    else{fm[k].value=mmss(el());if(k=='drop'){stopT();clk.textContent=mmss(el())}upd();chk()}st()});
   $('#dup').onclick=()=>{const o=read();roastForm(Object.assign(o,{id:uid(),date:today(),batch:String(S.roasts.length+1),out:'',kwh:'',notes:'',sc:{},tags:[],pics:[]}));};
   if($('#delR'))$('#delR').onclick=e=>{if(e.target.dataset.ok){del('roasts',r.id);close()}else{e.target.dataset.ok=1;e.target.textContent='Σίγουρα; Πάτα ξανά'}};
   fm.onsubmit=async e=>{e.preventDefault();if(await put('roasts',read()))close()};
@@ -421,7 +439,7 @@ show(false)}
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kafekopteio-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#imp').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const v=JSON.parse(await fl.text());if(!Array.isArray(v.beans)||!Array.isArray(v.roasts))throw 0;S=Object.assign({beans:[],roasts:[],set:S.set},v);await lsSave();render();status('Έγινε επαναφορά: '+S.beans.length+' κόκκοι, '+S.roasts.length+' παρτίδες.')}catch(_){status('Το αρχείο δεν είναι αντίγραφο αυτής της εφαρμογής.')}e.target.value=''};
 kv(0).then(v=>{if(v)S=Object.assign(S,v);render();status(S.roasts.length||S.beans.length?'Φορτώθηκε από αυτή τη συσκευή':'Έτοιμο · τα δεδομένα μένουν σε αυτή τη συσκευή')}).catch(()=>status('Ο browser δεν επιτρέπει αποθήκευση (ιδιωτική περιήγηση;).'));
-const VER='1.4';$('#ver').textContent='Έκδοση '+VER;
+const VER='1.5';$('#ver').textContent='Έκδοση '+VER;
 if('serviceWorker' in navigator&&location.protocol!='file:'){const had=!!navigator.serviceWorker.controller;let done=0;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&$('#ov').hidden){done=1;location.reload()}})}
