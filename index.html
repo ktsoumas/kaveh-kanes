@@ -187,6 +187,10 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
 .tclock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:10px}
 .tbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .tbtns button[disabled]{opacity:.45}
+.tbtns button.done{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#15100c);font-weight:700;opacity:1}
+.tlog{font-size:15px;font-weight:600;min-height:1.4em;margin:-4px 0 10px;color:var(--acc)}
+.tmr.end{border:2px solid var(--acc)}
+@keyframes fl{from{transform:scale(.94)}to{transform:none}}.tbtns button.fl{animation:fl .25s}
 input.bad{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn)}
 .bad+.badmsg,.badmsg{color:var(--warn);font-size:13px}
 .pbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
@@ -364,7 +368,7 @@ function roastForm(r){
   <div class="sec">Βαθμός ψησίματος</div><div class="lv">${LV.map(l=>`<label style="background:${l[2]}"><input type="radio" name="level" value="${l[0]}" ${l[0]==r.level?'checked':''}>${l[1]}</label>`).join('')}</div>
   <div class="fg">${inp('agtron','Agtron (προαιρ.)',r.agtron,'number')}</div>
   <div class="sec">Ποσότητες & χρόνοι</div>
-  <div class="tmr"><div class="tclock" id="tclock">0:00</div><div class="tbtns">
+  <div class="tmr"><div class="tclock" id="tclock">0:00</div><div id="tlog" class="tlog" aria-live="polite"></div><div class="tbtns">
     <button type="button" class="pri" data-tm="start">▶ Φόρτωση</button><button type="button" data-tm="tp">Turning point</button><button type="button" data-tm="dry">Τέλος ξήρανσης</button><button type="button" data-tm="fc">1ο crack</button><button type="button" class="pri" data-tm="drop">■ Εκφόρτωση</button></div>
     <p class="meta" style="margin:6px 0 0">Πάτα «Φόρτωση» τη στιγμή που ρίχνεις τον κόκκο. Κάθε κουμπί γράφει μόνο του τον χρόνο στο πεδίο του.</p></div>
   <div class="fg">${inp('green','Πράσινος (kg)',r.green,'number','step="0.01" min="0" required')}${inp('out','Ψημένος (kg)',r.out,'number','step="0.01" min="0"')}${inp('tcharge','Θερμ. φόρτωσης °C',r.tcharge,'number')}${inp('tp','Turning point (λ:δδ)',r.tp,'text','placeholder="1:30" inputmode="decimal"')}${inp('dry','Τέλος ξήρανσης (λ:δδ)',r.dry,'text','placeholder="4:45" inputmode="decimal"')}${inp('fc','1ο crack (λ:δδ)',r.fc,'text','placeholder="8:40" inputmode="decimal"')}${inp('drop','Εκφόρτωση (λ:δδ)',r.drop,'text','placeholder="10:30" inputmode="decimal"')}${inp('tdrop','Θερμ. εκφόρτωσης °C',r.tdrop,'number')}${inp('amb','Θερμ. χώρου °C',r.amb,'number')}</div>
@@ -396,9 +400,16 @@ function roastForm(r){
   const el=()=>Math.floor((Date.now()-t0)/1000);
   const stopT=()=>{clearInterval(tick);tick=0;try{lock&&lock.release()}catch(_){}lock=null};
   const st=()=>tb.forEach(b=>b.disabled=b.dataset.tm=='start'?!!tick:!tick);st();
-  tb.forEach(b=>b.onclick=async()=>{const k=b.dataset.tm;
-    if(k=='start'){t0=Date.now();clk.textContent='0:00';tick=setInterval(()=>{if(!document.body.contains(clk))return stopT();clk.textContent=mmss(el())||'0:00'},500);try{lock=await navigator.wakeLock?.request('screen')}catch(_){}}
-    else{fm[k].value=mmss(el());if(k=='drop'){stopT();clk.textContent=mmss(el())}upd();chk()}st()});
+  const NM={tp:'Turning point',dry:'Ξήρανση',fc:'1ο crack',drop:'Εκφόρτωση'},log=$('#tlog'),tbox=fm.querySelector('.tmr');
+  const showLog=()=>{log.textContent=TF.filter(k=>fm[k].value).map(k=>NM[k]+' '+fm[k].value).join(' · ')};
+  tb.forEach(b=>{b.dataset.l=b.textContent;b.onclick=()=>{const k=b.dataset.tm;try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}
+    b.classList.remove('fl');void b.offsetWidth;b.classList.add('fl');
+    if(k=='start'){t0=Date.now();clk.textContent='0:00';tbox.classList.remove('end');TF.forEach(x=>{fm[x].value='';const bb=fm.querySelector(`[data-tm=${x}]`);bb.textContent=bb.dataset.l;bb.classList.remove('done')});
+      tick=setInterval(()=>{if(!document.body.contains(clk))return stopT();clk.textContent=mmss(el())||'0:00'},250);
+      try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(_){}}
+    else{const v=mmss(el())||'0:00';fm[k].value=v;b.textContent=b.dataset.l.replace(/^[▶■] /,'')+' ✓ '+v;b.classList.add('done');
+      if(k=='drop'){stopT();clk.textContent=v;tbox.classList.add('end');log.textContent='';}upd();chk()}
+    showLog();if(k=='drop')log.textContent='Τέλος ψησίματος στο '+fm.drop.value+'. Ζύγισε και γράψε «Ψημένος (kg)».';st()}});
   $('#dup').onclick=()=>{const o=read();roastForm(Object.assign(o,{id:uid(),date:today(),batch:String(S.roasts.length+1),out:'',kwh:'',notes:'',sc:{},tags:[],pics:[]}));};
   if($('#delR'))$('#delR').onclick=e=>{if(e.target.dataset.ok){del('roasts',r.id);close()}else{e.target.dataset.ok=1;e.target.textContent='Σίγουρα; Πάτα ξανά'}};
   fm.onsubmit=async e=>{e.preventDefault();if(await put('roasts',read()))close()};
@@ -439,7 +450,7 @@ show(false)}
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kafekopteio-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('#imp').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const v=JSON.parse(await fl.text());if(!Array.isArray(v.beans)||!Array.isArray(v.roasts))throw 0;S=Object.assign({beans:[],roasts:[],set:S.set},v);await lsSave();render();status('Έγινε επαναφορά: '+S.beans.length+' κόκκοι, '+S.roasts.length+' παρτίδες.')}catch(_){status('Το αρχείο δεν είναι αντίγραφο αυτής της εφαρμογής.')}e.target.value=''};
 kv(0).then(v=>{if(v)S=Object.assign(S,v);render();status(S.roasts.length||S.beans.length?'Φορτώθηκε από αυτή τη συσκευή':'Έτοιμο · τα δεδομένα μένουν σε αυτή τη συσκευή')}).catch(()=>status('Ο browser δεν επιτρέπει αποθήκευση (ιδιωτική περιήγηση;).'));
-const VER='1.5';$('#ver').textContent='Έκδοση '+VER;
+const VER='1.6';$('#ver').textContent='Έκδοση '+VER;
 if('serviceWorker' in navigator&&location.protocol!='file:'){const had=!!navigator.serviceWorker.controller;let done=0;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&$('#ov').hidden){done=1;location.reload()}})}
